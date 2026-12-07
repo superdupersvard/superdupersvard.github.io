@@ -1,11 +1,11 @@
 const backendBaseUrl = 'https://api.mtbokartan.se';
 // const backendBaseUrl = '';
 
-const tileUrl = 'https://api.mtbokartan.se/tiles/{z}/{x}/{-y}.webp';
-// const tileUrl = './tiles/{z}/{x}/{-y}.webp';
+const tileUrl = 'https://api.mtbokartan.se/tiles/{z}/{x}/{y}.webp';
+// const tileUrl = './tiles/{z}/{x}/{y}.webp';
 
 const geojsonUrl = 'https://api.mtbokartan.se/geojson';
-// const geojsonUrl = '.';
+// const geojsonUrl = './geojson';
 
 export function getBackendBaseUrl() {
     return backendBaseUrl;
