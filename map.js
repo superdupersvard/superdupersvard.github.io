@@ -190,7 +190,7 @@ var map = new ol.Map({
             source: new ol.source.XYZ({
                 attributions: '',
                 minZoom: 7,
-                maxZoom: 17,
+                maxZoom: 16,
                 url: getTileUrl(),
                 tileSize: [256, 256]
             })
