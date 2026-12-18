@@ -13,7 +13,55 @@
         #subheader { height: 12px; text-align: right; font-size: 10px; color: #555;}
         #map { height: 90%; border: 1px solid #888; }
         #export-btn.pressed { background: #0074d9; color: white; border: 2px solid #005fa3; }
-        #export-panel label { display: block; margin-bottom: 10px; }
+        #export-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-sizing: border-box;
+            width: min(560px, calc(100vw - 32px));
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 24px;
+            z-index: 10000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            color: #252525;
+            font-size: 14px;
+        }
+        #export-panel h3 { margin: 0 0 4px; font-size: 20px; }
+        #export-panel h4 { margin: 0 0 10px; font-size: 14px; }
+        #export-panel p { margin: 0; }
+        #export-panel .export-intro { color: #555; margin-bottom: 20px; }
+        #export-panel .export-section { margin-bottom: 20px; }
+        #export-panel .export-choice {
+            border: 1px solid #d5dbe0;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        #export-panel .choice-label { display: flex; align-items: center; gap: 8px; font-weight: bold; cursor: pointer; }
+        #export-panel .choice-description { margin: 5px 0 0 24px; color: #555; font-size: 13px; }
+        #export-panel input[type="checkbox"], #export-panel input[type="radio"] { margin: 0; accent-color: #0074d9; }
+        #image-options { border: 0; padding: 0; margin: 14px 0 0 24px; min-width: 0; }
+        #image-options:disabled { opacity: 0.5; }
+        #image-options legend { padding: 0; margin-bottom: 8px; font-weight: bold; font-size: 13px; }
+        #export-panel .format-options { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 12px; }
+        #export-panel .inline-option { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+        #export-panel .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+        #export-panel .settings-grid label { display: grid; gap: 6px; font-size: 13px; font-weight: bold; }
+        #export-panel select { width: 100%; padding: 7px; border: 1px solid #aaa; border-radius: 4px; background: white; }
+        #export-panel .layer-options { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+        #export-panel .download-box { background: #f0f6fb; border-radius: 6px; padding: 12px; margin-bottom: 20px; }
+        #export-panel .download-box h4 { margin-bottom: 5px; }
+        #export-panel .download-box p { line-height: 1.4; }
+        #export-panel .export-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        #export-panel .export-actions button { padding: 8px 14px; cursor: pointer; }
+        #export-generate-map-btn { background: #0074d9; border: 1px solid #005fa3; border-radius: 4px; color: white; }
+        #export-generate-map-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@main/dist/en/v7.0.0/legacy/ol.css" type="text/css">
     <script src="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@main/dist/en/v7.0.0/legacy/ol.js"></script>
@@ -89,43 +137,67 @@
         z-index: 9999; color: white; font-size: 2em; text-align: center; padding-top: 20%;">
         Generating map, please wait...
     </div>
-    <div id="export-panel" style="display:none; position:fixed; top:20%; left:50%; transform:translate(-50%, 0); background:white; border:1px solid #ccc; padding:20px; z-index:10000; box-shadow:0 2px 8px rgba(0,0,0,0.2);">
-        <h3>Export Configuration</h3>
-        <label for="osm-interface">OSM Interface:
-        <select id="osm-interface">
-            <option value="pbf">Buffered</option>
-            <option value="overpass">OSM server</option>
-        </select>
-        </label>
-        <label for="image-format">Image Format:
-        <select id="image-format">
-            <option value="png">PNG</option>
-            <option value="jpg">JPEG</option>
-            <option value="tif">GeoTIFF</option>
-            <option value="omap">OMAP</option>
-        </select>
-        </label>
-        <label for="contour-interval">Contour Interval:
-        <select id="contour-interval">
-            <option value="10">10</option>
-            <option value="5">5</option>
-            <option value="2.5">2.5</option>
-        </select>
-        </label>
-        <br>
-        <label>Include Layers:</label>
-        <label for="exportTopo10">LM Topo10 Path:
-        <input id="exportTopo10" type="checkbox">
-        </label>
-        <label for="exportTilltrades">Tillträdesförbud:
-        <input id="exportTilltrades" type="checkbox">
-        </label>
-        <label for="exportPlannedLogging">Planned Logging:
-        <input id="exportPlannedLogging" type="checkbox">
-        </label>
-        <br><br>
-        <button id="export-cancel-btn">Cancel</button>
-        <button id="export-generate-map-btn">Generate Map</button>
+    <div id="export-panel">
+        <h3>Export map</h3>
+        <p class="export-intro">Choose what to export and configure your map.</p>
+
+        <section class="export-section">
+            <h4>Export options</h4>
+            <div class="export-choice">
+                <label class="choice-label"><input id="export-image" type="checkbox" checked> Map image</label>
+                <p class="choice-description">Download an image or include it in the project ZIP.</p>
+                <fieldset id="image-options">
+                    <legend>Image format</legend>
+                    <div class="format-options">
+                        <label class="inline-option"><input type="radio" name="image-format" value="png" checked> PNG</label>
+                        <label class="inline-option"><input type="radio" name="image-format" value="jpg"> JPEG</label>
+                        <label class="inline-option"><input type="radio" name="image-format" value="tif"> GeoTIFF</label>
+                    </div>
+                    <label class="inline-option"><input id="export-worldfile" type="checkbox"> Include world file</label>
+                </fieldset>
+            </div>
+            <div class="export-choice">
+                <label class="choice-label"><input id="export-project" type="checkbox"> OpenOrienteering Mapper project</label>
+                <p class="choice-description">ZIP containing the project.</p>
+            </div>
+        </section>
+
+        <section class="export-section">
+            <h4>Map settings</h4>
+            <div class="settings-grid">
+                <label for="osm-interface">OSM interface
+                    <select id="osm-interface">
+                        <option value="pbf">Buffered</option>
+                        <option value="overpass">OSM server</option>
+                    </select>
+                </label>
+                <label for="contour-interval">Contour interval
+                    <select id="contour-interval">
+                        <option value="10">10</option>
+                        <option value="5">5</option>
+                        <option value="2.5">2.5</option>
+                    </select>
+                </label>
+            </div>
+        </section>
+
+        <section class="export-section">
+            <h4>Include layers</h4>
+            <div class="layer-options">
+                <label class="inline-option"><input id="exportTopo10" type="checkbox"> LM Topo10 Path</label>
+                <label class="inline-option"><input id="exportTilltrades" type="checkbox"> Tillträdesförbud</label>
+                <label class="inline-option"><input id="exportPlannedLogging" type="checkbox"> Planned Logging</label>
+            </div>
+        </section>
+
+        <div class="download-box">
+            <h4>Your download</h4>
+            <p id="download-summary" role="status" aria-live="polite"></p>
+        </div>
+        <div class="export-actions">
+            <button id="export-cancel-btn">Cancel</button>
+            <button id="export-generate-map-btn">Generate Map</button>
+        </div>
     </div>
     <div id="map" class="map"></div>
     <div class="opacity-slider" id="opacity-slider" style="display:none;">
