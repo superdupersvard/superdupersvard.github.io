@@ -7,6 +7,9 @@ let appState = {
     },
     export: {
         imageFormat: 'png',
+        includeImage: true,
+        includeWorldfile: false,
+        includeProject: false,
         contourInterval: 5,
         osm_interface: 'pbf'
     },

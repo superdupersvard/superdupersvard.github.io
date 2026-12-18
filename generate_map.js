@@ -24,7 +24,17 @@ export function generateMap() {
     };
 
     const config = getExportConfig();
-    data.format = config.imageFormat;
+    if (!config.includeImage && !config.includeProject) {
+        document.getElementById('loading-indicator').style.display = 'none';
+        alert('Select at least one export option.');
+        return;
+    }
+    const isZip = config.includeProject || (config.includeImage && config.includeWorldfile);
+    data.format = isZip ? 'zip' : config.imageFormat;
+    data.include_project = config.includeProject;
+    data.include_image = config.includeImage;
+    data.image_format = config.includeImage ? config.imageFormat : null;
+    data.include_worldfile = config.includeImage && config.includeWorldfile;
     data.contour_interval = config.contourInterval;
     data.osm_interface = config.osm_interface;
     data.topo10_path = getLayerVisibility('topo10Visible');
@@ -37,19 +47,25 @@ export function generateMap() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
     })
-    .then(response => response.json())
-    .then(data => {
-        document.getElementById('loading-indicator').style.display = 'none';
-
-        if (data && data.image_url) {
-            const imageUrl = `${backendBaseUrl}${data.image_url}`;
-            window.open(imageUrl, '_blank');
-        } else {
-            alert('Map generation failed or no image returned.');
-        }
+    .then(response => {
+        if (!response.ok) throw new Error(`Server returned ${response.status}.`);
+        return response.json();
     })
-    .catch(() => {
+    .then(data => {
+        if (!data.download_url) {
+            throw new Error('The server did not return all requested downloads.');
+        }
+
+        const link = document.createElement('a');
+        link.href = `${backendBaseUrl}${data.download_url}`;
+        link.download = '';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
         document.getElementById('loading-indicator').style.display = 'none';
-        alert('Error contacting the map generation server.');
+    })
+    .catch(error => {
+        document.getElementById('loading-indicator').style.display = 'none';
+        alert(`Map generation failed: ${error.message}`);
     });
 }

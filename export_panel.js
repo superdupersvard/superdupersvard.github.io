@@ -2,6 +2,32 @@ import { generateMap } from './generate_map.js';
 import { hasExportArea } from './export_area.js';
 import { getExportConfig, getLayerVisibility, setLayerVisibility, setState, subscribe } from './state_manager.js';
 
+function updateDownloadSummary() {
+    const config = getExportConfig();
+    const formats = { png: 'PNG', jpg: 'JPEG', tif: 'GeoTIFF' };
+    const imageOptions = document.getElementById('image-options');
+    const generateButton = document.getElementById('export-generate-map-btn');
+    const summary = document.getElementById('download-summary');
+
+    imageOptions.disabled = !config.includeImage;
+    generateButton.disabled = !config.includeImage && !config.includeProject;
+
+    if (config.includeProject) {
+        const contents = ['Mapper project (.omap)'];
+        if (config.includeImage) {
+            contents.push(`${formats[config.imageFormat]} image`);
+            if (config.includeWorldfile) contents.push('image world file');
+        }
+        summary.textContent = `Download: ZIP containing ${contents.join(', ')}.`;
+    } else if (config.includeImage) {
+        summary.textContent = config.includeWorldfile
+            ? `ZIP containing ${formats[config.imageFormat]} image and image world file.`
+            : `${formats[config.imageFormat]} image.`;
+    } else {
+        summary.textContent = 'Select at least one export option.';
+    }
+}
+
 function showExportPanel() {
     if (!hasExportArea()) {
         alert('Click on the map to set an export area first.');
@@ -11,12 +37,18 @@ function showExportPanel() {
     const config = getExportConfig();
 
     // Populate form fields with current config values
-    document.getElementById('image-format').value = config.imageFormat;
+    document.getElementById('export-image').checked = config.includeImage;
+    document.getElementById('export-project').checked = config.includeProject;
+    document.getElementById('export-worldfile').checked = config.includeWorldfile;
+    document.querySelectorAll('input[name="image-format"]').forEach(input => {
+        input.checked = input.value === config.imageFormat;
+    });
     document.getElementById('contour-interval').value = config.contourInterval;
     document.getElementById('exportTopo10').checked = getLayerVisibility('topo10Visible');
     document.getElementById('exportTilltrades').checked = getLayerVisibility('tilltradesforbud');
     document.getElementById('exportPlannedLogging').checked = getLayerVisibility('plannedLoggingVisible');
 
+    updateDownloadSummary();
     document.getElementById('export-panel').style.display = 'block';
 }
 
@@ -54,8 +86,22 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('osm-interface').addEventListener('change', function(event) {
         setState('export.osm_interface', event.target.value);
     });
-    document.getElementById('image-format').addEventListener('change', function(event) {
-        setState('export.imageFormat', event.target.value);
+    const exportOptionMapping = {
+        'export-image': 'includeImage',
+        'export-project': 'includeProject',
+        'export-worldfile': 'includeWorldfile'
+    };
+    Object.keys(exportOptionMapping).forEach(id => {
+        document.getElementById(id).addEventListener('change', function(event) {
+            setState(`export.${exportOptionMapping[id]}`, event.target.checked);
+            updateDownloadSummary();
+        });
+    });
+    document.querySelectorAll('input[name="image-format"]').forEach(input => {
+        input.addEventListener('change', function(event) {
+            setState('export.imageFormat', event.target.value);
+            updateDownloadSummary();
+        });
     });
     document.getElementById('contour-interval').addEventListener('change', function(event) {
         setState('export.contourInterval', event.target.value);
