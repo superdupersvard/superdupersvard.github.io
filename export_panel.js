@@ -35,12 +35,14 @@ function showExportPanel() {
         return;
     }
 
+    setState('export.osm_interface', 'pbf');
     const config = getExportConfig();
 
     // Populate form fields with current config values
     document.getElementById('export-image').checked = config.includeImage;
     document.getElementById('export-project').checked = config.includeProject;
     document.getElementById('export-worldfile').checked = config.includeWorldfile;
+    document.getElementById('osm-interface').value = config.osm_interface;
     document.querySelectorAll('input[name="image-format"]').forEach(input => {
         input.checked = input.value === config.imageFormat;
     });
@@ -85,8 +87,27 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    document.getElementById('osm-interface').addEventListener('change', function(event) {
-        setState('export.osm_interface', event.target.value);
+    const osmDataSourceSelect = document.getElementById('osm-interface');
+    const osmWarningDialog = document.getElementById('osm-warning-dialog');
+    document.getElementById('osm-warning-cancel').addEventListener('click', function() {
+        osmWarningDialog.close('cancel');
+    });
+    document.getElementById('osm-warning-continue').addEventListener('click', function() {
+        osmWarningDialog.close('continue');
+    });
+    osmWarningDialog.addEventListener('close', function() {
+        if (osmWarningDialog.returnValue === 'continue') {
+            setState('export.osm_interface', 'overpass');
+        } else {
+            osmDataSourceSelect.value = getExportConfig().osm_interface;
+        }
+    });
+    osmDataSourceSelect.addEventListener('change', function(event) {
+        if (event.target.value === 'overpass') {
+            osmWarningDialog.showModal();
+        } else {
+            setState('export.osm_interface', event.target.value);
+        }
     });
     const exportOptionMapping = {
         'export-image': 'includeImage',

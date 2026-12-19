@@ -66,6 +66,21 @@
         #export-panel .export-actions button { padding: 8px 14px; cursor: pointer; }
         #export-generate-map-btn { background: #0074d9; border: 1px solid #005fa3; border-radius: 4px; color: white; }
         #export-generate-map-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        #osm-warning-dialog {
+            box-sizing: border-box;
+            width: min(440px, calc(100vw - 32px));
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 24px;
+            color: #252525;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        #osm-warning-dialog::backdrop { background: rgba(0,0,0,0.5); }
+        #osm-warning-dialog h3 { margin: 0 0 12px; font-size: 20px; }
+        #osm-warning-dialog p { margin: 0 0 20px; line-height: 1.5; }
+        #osm-warning-dialog .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        #osm-warning-dialog button { padding: 8px 14px; cursor: pointer; }
+        #osm-warning-continue { background: #0074d9; border: 1px solid #005fa3; border-radius: 4px; color: white; }
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@main/dist/en/v7.0.0/legacy/ol.css" type="text/css">
     <script src="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@main/dist/en/v7.0.0/legacy/ol.js"></script>
@@ -173,10 +188,10 @@
         <section class="export-section">
             <h4 data-i18n="mapSettings">Map settings</h4>
             <div class="settings-grid">
-                <label for="osm-interface"><span data-i18n="osmInterface">OSM interface</span>
+                <label for="osm-interface"><span data-i18n="osmDataSource">Data source</span>
                     <select id="osm-interface">
-                        <option value="pbf" data-i18n="buffered">Buffered</option>
-                        <option value="overpass" data-i18n="osmServer">OSM server</option>
+                        <option value="pbf" data-i18n="cachedDaily">Daily cache</option>
+                        <option value="overpass" data-i18n="directOsm">Direct from OSM</option>
                     </select>
                 </label>
                 <label for="contour-interval"><span data-i18n="contourInterval">Contour interval</span>
@@ -207,6 +222,14 @@
             <button id="export-generate-map-btn" data-i18n="generateMap">Generate Map</button>
         </div>
     </div>
+    <dialog id="osm-warning-dialog" aria-labelledby="osm-warning-title" aria-describedby="osm-warning-message">
+        <h3 id="osm-warning-title" data-i18n="osmWarningTitle">Download directly from OSM?</h3>
+        <p id="osm-warning-message" data-i18n="osmWarningMessage">This will request data directly from the OpenStreetMap API. Please use this option sparingly, and only when you know newer data is available.</p>
+        <div class="dialog-actions">
+            <button type="button" id="osm-warning-cancel" data-i18n="cancel" autofocus>Cancel</button>
+            <button type="button" id="osm-warning-continue" data-i18n="osmWarningContinue">Continue</button>
+        </div>
+    </dialog>
     <div id="map" class="map"></div>
     <div class="opacity-slider" id="opacity-slider" style="display:none;">
         <label for="opacity" data-i18n="trailOpacity">Trail Opacity:</label>
