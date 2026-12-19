@@ -2,6 +2,7 @@ import { getLayerVisibility, setLayerVisibility, subscribe } from './state_manag
 import { initExportArea, getRectangleLayer, isRectangleLayer, drawExportArea, setExportArea } from './export_area.js';
 import { isExportMode } from './export_mode.js';
 import { getTileUrl, getGeojsonUrl } from './server_settings.js';
+import { t } from './i18n.js';
 
 var mousePositionControl = new ol.control.MousePosition({
     className: 'custom-mouse-position',
@@ -88,30 +89,30 @@ const geojsonUrl = getGeojsonUrl();
 // Add layer change listeners to update state when layers change
 function addLayerChangeListeners() {
     const layerMappings = {
-        'LM Topo10': 'topo10Visible',
-        'MTB Trails': 'mtbTrailsVisible',
-        'Hiking Trails': 'hikingTrailsVisible', 
-        'Bicycle Trails': 'bicycleTrailsVisible',
-        'Naturreservat': 'naturreservatVisible',
-        'Tillträdesförbud': 'tilltradesforbud',
-        'Anmäld avverkning': 'plannedLoggingVisible'
+        topo10: 'topo10Visible',
+        mtbTrails: 'mtbTrailsVisible',
+        hikingTrails: 'hikingTrailsVisible',
+        bicycleTrails: 'bicycleTrailsVisible',
+        natureReserve: 'naturreservatVisible',
+        accessRestrictions: 'tilltradesforbud',
+        plannedLogging: 'plannedLoggingVisible'
     };
 
     map.getLayers().forEach(function(layer) {
-        const title = layer.get('title');
+        const layerId = layer.get('layerId');
         
-        if (layerMappings[title]) {
+        if (layerMappings[layerId]) {
             // For regular layers
             layer.on('change:visible', function() {
-                setLayerVisibility(layerMappings[title], layer.getVisible());
+                setLayerVisibility(layerMappings[layerId], layer.getVisible());
             });
         } else if (layer.getLayers) {
             // For layer groups, listen to their children
             layer.getLayers().forEach(function(childLayer) {
-                const childTitle = childLayer.get('title');
-                if (layerMappings[childTitle]) {
+                const childLayerId = childLayer.get('layerId');
+                if (layerMappings[childLayerId]) {
                     childLayer.on('change:visible', function() {
-                        setLayerVisibility(layerMappings[childTitle], childLayer.getVisible());
+                        setLayerVisibility(layerMappings[childLayerId], childLayer.getVisible());
                     });
                 }
             });
@@ -124,13 +125,13 @@ subscribe((state, path, value) => {
     if (path.startsWith('layers.')) {
         const layerKey = path.split('.')[1];
         const reverseMappings = {
-            'topo10Visible': 'LM Topo10',
-            'mtbTrailsVisible': 'MTB Trails',
-            'hikingTrailsVisible': 'Hiking Trails', 
-            'bicycleTrailsVisible': 'Bicycle Trails',
-            'naturreservatVisible': 'Naturreservat',
-            'tilltradesforbud': 'Tillträdesförbud',
-            'plannedLoggingVisible': 'Anmäld avverkning'
+            topo10Visible: 'topo10',
+            mtbTrailsVisible: 'mtbTrails',
+            hikingTrailsVisible: 'hikingTrails',
+            bicycleTrailsVisible: 'bicycleTrails',
+            naturreservatVisible: 'natureReserve',
+            tilltradesforbud: 'accessRestrictions',
+            plannedLoggingVisible: 'plannedLogging'
         };
         
         const layerTitle = reverseMappings[layerKey];
@@ -140,14 +141,14 @@ subscribe((state, path, value) => {
     }
 }, 'layers');
 
-function updateMapLayerVisibility(layerTitle, visible) {
+function updateMapLayerVisibility(layerId, visible) {
     map.getLayers().forEach(function(layer) {
-        if (layer.get('title') === layerTitle) {
+        if (layer.get('layerId') === layerId) {
             layer.setVisible(visible);
         } else if (layer.getLayers) {
             // Check child layers in groups
             layer.getLayers().forEach(function(childLayer) {
-                if (childLayer.get('title') === layerTitle) {
+                if (childLayer.get('layerId') === layerId) {
                     childLayer.setVisible(visible);
 
                     // If making child visible, also make parent group visible
@@ -166,7 +167,9 @@ var map = new ol.Map({
 
     layers: [
         new ol.layer.Group({
-            title: 'Base maps',
+            title: t('layerBaseMaps'),
+            layerId: 'baseMaps',
+            i18nKey: 'layerBaseMaps',
             layers: [
                 new ol.layer.Tile({
                     title: 'OpenTopoMap',
@@ -186,7 +189,9 @@ var map = new ol.Map({
             ]
         }),
         new ol.layer.Tile({
-            title: 'Overlay',
+            title: t('layerOverlay'),
+            layerId: 'overlay',
+            i18nKey: 'layerOverlay',
             source: new ol.source.XYZ({
                 attributions: '',
                 minZoom: 7,
@@ -196,7 +201,8 @@ var map = new ol.Map({
             })
         }),
         new ol.layer.Vector({
-            title: 'LM Topo10',
+            title: t('layerTopo10'),
+            layerId: 'topo10',
             source: new ol.source.Vector({
                 url: `${geojsonUrl}/topo10_missing_path.geojson`,
                 format: new ol.format.GeoJSON()
@@ -206,10 +212,14 @@ var map = new ol.Map({
             style: topo10RoadStyle
         }),
         new ol.layer.Group({
-            title: 'Trails',
+            title: t('layerTrails'),
+            layerId: 'trails',
+            i18nKey: 'layerTrails',
             layers: [
                 new ol.layer.Vector({
-                    title: 'MTB Trails',
+                    title: t('layerMtbTrails'),
+                    layerId: 'mtbTrails',
+                    i18nKey: 'layerMtbTrails',
                     source: new ol.source.Vector({
                         url: `${geojsonUrl}/trail_mtb.geojson`,
                         format: new ol.format.GeoJSON()
@@ -225,7 +235,9 @@ var map = new ol.Map({
                     }
                 }),
                 new ol.layer.Vector({
-                    title: 'Hiking Trails',
+                    title: t('layerHikingTrails'),
+                    layerId: 'hikingTrails',
+                    i18nKey: 'layerHikingTrails',
                     source: new ol.source.Vector({
                         url: `${geojsonUrl}/trail_hiking.geojson`,
                         format: new ol.format.GeoJSON()
@@ -241,7 +253,9 @@ var map = new ol.Map({
                     }
                 }),
                 new ol.layer.Vector({
-                    title: 'Bicycle Trails',
+                    title: t('layerBicycleTrails'),
+                    layerId: 'bicycleTrails',
+                    i18nKey: 'layerBicycleTrails',
                     source: new ol.source.Vector({
                         url: `${geojsonUrl}/trail_bicycle.geojson`,
                         format: new ol.format.GeoJSON()
@@ -259,10 +273,14 @@ var map = new ol.Map({
             ]
         }),
         new ol.layer.Group({
-            title: 'Natur',
+            title: t('layerNature'),
+            layerId: 'nature',
+            i18nKey: 'layerNature',
             layers: [
                 new ol.layer.Vector({
-                    title: 'Naturreservat',
+                    title: t('layerNatureReserve'),
+                    layerId: 'natureReserve',
+                    i18nKey: 'layerNatureReserve',
                     source: new ol.source.Vector({
                         url: `${geojsonUrl}/naturreservat.geojson`,
                         format: new ol.format.GeoJSON()
@@ -281,7 +299,9 @@ var map = new ol.Map({
                     }
                 }),
                 new ol.layer.Vector({
-                    title: 'Tillträdesförbud',
+                    title: t('layerAccessRestrictions'),
+                    layerId: 'accessRestrictions',
+                    i18nKey: 'layerAccessRestrictions',
                     source: new ol.source.Vector({
                         url: `${geojsonUrl}/tilltrade.geojson`,
                         format: new ol.format.GeoJSON()
@@ -300,7 +320,9 @@ var map = new ol.Map({
                     }
                 }),
                 new ol.layer.Vector({
-                    title: 'Anmäld avverkning',
+                    title: t('layerPlannedLogging'),
+                    layerId: 'plannedLogging',
+                    i18nKey: 'layerPlannedLogging',
                     source: new ol.source.Vector({
                         url: `${geojsonUrl}/anmaldavv.geojson`,
                         format: new ol.format.GeoJSON()
@@ -328,14 +350,38 @@ var map = new ol.Map({
 });
 
 initExportArea(map);
-map.addControl(new ol.control.LayerSwitcher());
+var layerSwitcher = new ol.control.LayerSwitcher({
+    tipLabel: t('layerLegend'),
+    collapseTipLabel: t('collapseLegend')
+});
+map.addControl(layerSwitcher);
+
+function updateLayerTitles(layers) {
+    layers.forEach(function(layer) {
+        const translationKey = layer.get('i18nKey');
+        if (translationKey) {
+            layer.set('title', t(translationKey));
+        }
+        if (layer.getLayers) {
+            updateLayerTitles(layer.getLayers());
+        }
+    });
+}
+
+document.addEventListener('app-language-change', function() {
+    updateLayerTitles(map.getLayers());
+    layerSwitcher.renderPanel();
+    layerSwitcher.tipLabel = t('layerLegend');
+    layerSwitcher.collapseTipLabel = t('collapseLegend');
+    layerSwitcher.updateButton();
+});
 
 addLayerChangeListeners();
 
-var trailLayerTitles = ['MTB Trails', 'Hiking Trails', 'Bicycle Trails'];
+var trailLayerIds = ['mtbTrails', 'hikingTrails', 'bicycleTrails'];
 var selectInteraction = new ol.interaction.Select({
     layers: function(layer) {
-        return trailLayerTitles.includes(layer.get('title'));
+        return trailLayerIds.includes(layer.get('layerId'));
     },
     style: highlightStyle
 });
@@ -343,7 +389,7 @@ map.addInteraction(selectInteraction);
 
 export function getTrailLayer() {
     var trailLayers = map.getLayers().getArray().find(function(layer) {
-        return layer.get('title') === 'Trails';
+        return layer.get('layerId') === 'trails';
     });
     return trailLayers || null;
 }
@@ -373,34 +419,34 @@ function showPopupDialog(evt) {
     var foundFeatures = [];
     var trailFeatures = [];
     map.forEachFeatureAtPixel(evt.pixel, function(feature, layer) {
-        if (layer && trailLayerTitles.includes(layer.get('title'))) {
+        if (layer && trailLayerIds.includes(layer.get('layerId'))) {
             var props = feature.getProperties();
-            var namn = props['name'] || 'okänd';
+            var namn = props['name'] || t('unknown');
             // Use OpenLayers' internal unique id for the feature
             trailFeatures.push({name: namn, feature: feature});
             foundFeatures.push('<div class="trail-popup-entry" data-uid="' + feature.ol_uid + '">' + namn + '</div>');
         }
-        if (layer && layer.get('title') === 'Tillträdesförbud') {
+        if (layer && layer.get('layerId') === 'accessRestrictions') {
             var props = feature.getProperties();
-            var namn = props['OBJEKTNAMN'] || 'okänd';
-            var frandatum = props['FRANDATUM'] || 'okänd';
-            var tilldatum = props['TILLDATUM'] || 'okänd';
-            foundFeatures.push(namn + '<br><b>FRÅN:</b> ' + frandatum + '<br><b>TILL:</b> ' + tilldatum);
+            var namn = props['OBJEKTNAMN'] || t('unknown');
+            var frandatum = props['FRANDATUM'] || t('unknown');
+            var tilldatum = props['TILLDATUM'] || t('unknown');
+            foundFeatures.push(namn + '<br><b>' + t('from') + '</b> ' + frandatum + '<br><b>' + t('to') + '</b> ' + tilldatum);
         }
-        if (layer && layer.get('title') === 'Naturreservat') {
+        if (layer && layer.get('layerId') === 'natureReserve') {
             var props = feature.getProperties();
-            var namn = props['NAMN'] || 'okänd';
+            var namn = props['NAMN'] || t('unknown');
             foundFeatures.push(namn);
         }
-        if (layer && layer.get('title') === 'Anmäld avverkning') {
+        if (layer && layer.get('layerId') === 'plannedLogging') {
             var props = feature.getProperties();
             if (props['AvvSasong'] != 'Uppgift saknas') {
                 var namn = props['AvvSasong'];
-                foundFeatures.push('Avvekning: ' + namn);
+                foundFeatures.push(t('logging') + ' ' + namn);
             }
             else if (props['ArendeAr'] != 'Uppgift saknas') {
                 var namn = props['ArendeAr'];
-                foundFeatures.push('Inkom: ' + namn);
+                foundFeatures.push(t('received') + ' ' + namn);
             }
         }
     });

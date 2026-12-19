@@ -1,6 +1,7 @@
 import { getExportArea, getDeclination } from './export_area.js';
 import { getPaperSizeMeters, getSelectedScale, getExportConfig, getLayerVisibility } from './state_manager.js';
 import { getBackendBaseUrl } from './server_settings.js';
+import { t } from './i18n.js';
 
 export function generateMap() {
     document.getElementById('loading-indicator').style.display = 'block';
@@ -26,7 +27,7 @@ export function generateMap() {
     const config = getExportConfig();
     if (!config.includeImage && !config.includeProject) {
         document.getElementById('loading-indicator').style.display = 'none';
-        alert('Select at least one export option.');
+        alert(t('selectExportOption'));
         return;
     }
     const isZip = config.includeProject || (config.includeImage && config.includeWorldfile);
@@ -66,6 +67,6 @@ export function generateMap() {
     })
     .catch(error => {
         document.getElementById('loading-indicator').style.display = 'none';
-        alert(`Map generation failed: ${error.message}`);
+        alert(t('mapGenerationFailed', { error: error.message }));
     });
 }

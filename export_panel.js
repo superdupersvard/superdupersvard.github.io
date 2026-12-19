@@ -1,6 +1,7 @@
 import { generateMap } from './generate_map.js';
 import { hasExportArea } from './export_area.js';
 import { getExportConfig, getLayerVisibility, setLayerVisibility, setState, subscribe } from './state_manager.js';
+import { t } from './i18n.js';
 
 function updateDownloadSummary() {
     const config = getExportConfig();
@@ -13,24 +14,24 @@ function updateDownloadSummary() {
     generateButton.disabled = !config.includeImage && !config.includeProject;
 
     if (config.includeProject) {
-        const contents = ['Mapper project (.omap)'];
+        const contents = [t('downloadMapperProject')];
         if (config.includeImage) {
-            contents.push(`${formats[config.imageFormat]} image`);
-            if (config.includeWorldfile) contents.push('image world file');
+            contents.push(t('formattedImage', { format: formats[config.imageFormat] }));
+            if (config.includeWorldfile) contents.push(t('imageWorldFile'));
         }
-        summary.textContent = `Download: ZIP containing ${contents.join(', ')}.`;
+        summary.textContent = t('downloadZip', { contents: contents.join(', ') });
     } else if (config.includeImage) {
         summary.textContent = config.includeWorldfile
-            ? `ZIP containing ${formats[config.imageFormat]} image and image world file.`
-            : `${formats[config.imageFormat]} image.`;
+            ? t('zipImageWorldFile', { format: formats[config.imageFormat] })
+            : t('imageOnly', { format: formats[config.imageFormat] });
     } else {
-        summary.textContent = 'Select at least one export option.';
+        summary.textContent = t('selectExportOption');
     }
 }
 
 function showExportPanel() {
     if (!hasExportArea()) {
-        alert('Click on the map to set an export area first.');
+        alert(t('selectExportArea'));
         return;
     }
 
@@ -57,6 +58,7 @@ function hideExportPanel() {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('app-language-change', updateDownloadSummary);
     document.getElementById('generate-map-btn').addEventListener('click', showExportPanel);
     document.getElementById('export-cancel-btn').addEventListener('click', hideExportPanel);
     document.getElementById('export-generate-map-btn').addEventListener('click', function(event) {

@@ -16,7 +16,7 @@ function updateOpacitySliderVisibility() {
     var overlayLayers = getTrailLayer().getLayers().getArray();
     var show = overlayLayers.some(function(layer) {
         return layer instanceof ol.layer.Vector && layer.getVisible() &&
-            ['MTB Trails', 'Hiking Trails', 'Bicycle Trails'].includes(layer.get('title'));
+            ['mtbTrails', 'hikingTrails', 'bicycleTrails'].includes(layer.get('layerId'));
     });
     document.getElementById('opacity-slider').style.display = show ? '' : 'none';
 }
@@ -24,7 +24,7 @@ updateOpacitySliderVisibility();
 
 var overlayLayers = getTrailLayer().getLayers().getArray();
 overlayLayers.forEach(function(layer) {
-    if (['MTB Trails', 'Hiking Trails', 'Bicycle Trails'].includes(layer.get('title'))) {
+    if (['mtbTrails', 'hikingTrails', 'bicycleTrails'].includes(layer.get('layerId'))) {
         layer.on('change:visible', updateOpacitySliderVisibility);
     }
 });
