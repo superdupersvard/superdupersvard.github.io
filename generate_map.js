@@ -4,8 +4,6 @@ import { getBackendBaseUrl } from './server_settings.js';
 import { t } from './i18n.js';
 
 export function generateMap() {
-    document.getElementById('loading-indicator').style.display = 'block';
-    
     var paperSize = getPaperSizeMeters();
     var paperSizeMM = paperSize.map(function(size) { return size * 1000; });
     var scale = getSelectedScale();
@@ -26,10 +24,16 @@ export function generateMap() {
 
     const config = getExportConfig();
     if (!config.includeImage && !config.includeProject) {
-        document.getElementById('loading-indicator').style.display = 'none';
         alert(t('selectExportOption'));
         return;
     }
+    const loadingText = document.querySelector('#loading-indicator [data-i18n]');
+    loadingText.dataset.i18n = config.osm_interface === 'overpass'
+        ? 'generatingMapDirectOsm'
+        : 'generatingMap';
+    loadingText.textContent = t(loadingText.dataset.i18n);
+    document.getElementById('loading-indicator').style.display = 'block';
+
     const isZip = config.includeProject || (config.includeImage && config.includeWorldfile);
     data.format = isZip ? 'zip' : config.imageFormat;
     data.include_project = config.includeProject;
